@@ -25,34 +25,22 @@ export const UserProfileTimur = ({ className, rows = 2 }: UserProfileTimurProps)
         <BrandingLogoIcon className="h-20 w-20 rounded-2xl shadow-sm" alt="NEXT Sign" />
       </div>
 
-      <div className="mt-6">
+      <div className="mt-5 flex flex-col items-center">
         <div className="flex items-center justify-center gap-x-2">
-          <h2 className="font-semibold text-2xl">NEXT Sign</h2>
+          <h2 className="font-semibold text-2xl tracking-tight">NEXT Sign</h2>
 
-          <VerifiedIcon className="h-8 w-8 text-primary" />
+          <VerifiedIcon className="h-7 w-7 text-primary" />
         </div>
 
-        <p className="mt-4 max-w-[40ch] text-center text-muted-foreground text-sm">
-          <Trans>Free electronic signature service for NEXT INC partners.</Trans>
-        </p>
-
-        <p className="mt-2 max-w-[40ch] text-center text-muted-foreground/70 text-xs">
+        <p className="mt-2.5 max-w-[30ch] text-balance text-center text-muted-foreground text-sm leading-relaxed">
           <Trans>
-            Special thanks to{' '}
-            <a
-              href="https://documenso.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-muted-foreground"
-            >
-              Documenso
-            </a>{' '}
-            for their open-source support.
+            Free electronic signature service for <span className="font-medium text-foreground">NEXT INC</span>{' '}
+            partners.
           </Trans>
         </p>
       </div>
 
-      <div className="mt-8 w-full">
+      <div className="mt-6 w-full">
         <div className="divide-y-2 divide-neutral-200 overflow-hidden rounded-lg border-2 border-neutral-200 dark:divide-foreground/30 dark:border-foreground/30">
           <div className="bg-neutral-50 p-4 font-medium text-muted-foreground dark:bg-foreground/20">
             <Trans>Documents</Trans>
@@ -79,6 +67,23 @@ export const UserProfileTimur = ({ className, rows = 2 }: UserProfileTimurProps)
               </div>
             ))}
         </div>
+      </div>
+
+      <div className="mt-4 flex w-full items-center justify-center border-border/60 border-t pt-3 text-[11px] text-muted-foreground/75">
+        <span>
+          <Trans>
+            Thanks to{' '}
+            <a
+              href="https://documenso.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Documenso
+            </a>{' '}
+            for open-source support
+          </Trans>
+        </span>
       </div>
     </div>
   );

@@ -43,7 +43,9 @@ export const EnvelopeSignerHeader = () => {
             />
           ) : (
             <Link to="/" className="flex-shrink-0">
-              <BrandingLogo className="hidden h-6 w-auto md:block" />
+              <span className="hidden md:block">
+                <BrandingLogo className="h-6 w-auto" />
+              </span>
               <BrandingLogoIcon className="h-6 w-auto md:hidden" />
             </Link>
           ))}

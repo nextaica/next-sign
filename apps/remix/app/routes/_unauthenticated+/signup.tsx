@@ -30,7 +30,9 @@ export function loader({ request }: Route.LoaderArgs) {
     throw redirect('/signin');
   }
 
-  let returnTo = new URL(request.url).searchParams.get('returnTo') ?? undefined;
+  const url = new URL(request.url);
+  let returnTo = url.searchParams.get('returnTo') ?? undefined;
+  const initialInviteCode = url.searchParams.get('code')?.trim() ?? undefined;
 
   returnTo = isValidReturnTo(returnTo) ? normalizeReturnTo(returnTo) : undefined;
 
@@ -40,6 +42,7 @@ export function loader({ request }: Route.LoaderArgs) {
     isMicrosoftSignupEnabled,
     isOidcSignupEnabled,
     returnTo,
+    initialInviteCode,
   };
 }
 
@@ -50,11 +53,13 @@ export default function SignUp({ loaderData }: Route.ComponentProps) {
     isMicrosoftSignupEnabled,
     isOidcSignupEnabled,
     returnTo,
+    initialInviteCode,
   } = loaderData;
 
   return (
     <SignUpForm
       className="w-screen max-w-screen-2xl px-4 md:px-16 lg:-mt-16"
+      initialInviteCode={initialInviteCode}
       isEmailPasswordSignupEnabled={isEmailPasswordSignupEnabled}
       isGoogleSignupEnabled={isGoogleSignupEnabled}
       isMicrosoftSignupEnabled={isMicrosoftSignupEnabled}

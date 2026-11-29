@@ -37,6 +37,7 @@ export const ZSignUpSchema = z.object({
   email: zEmail(),
   password: ZPasswordSchema,
   signature: z.string().nullish(),
+  inviteCode: z.string().trim().optional(),
   captchaToken: z.string().trim().optional(),
 });
 

@@ -198,7 +198,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       });
     }
 
-    const { name, email, password, signature, captchaToken } = c.req.valid('json');
+    const { name, email, password, signature, inviteCode, captchaToken } = c.req.valid('json');
 
     const signupLimitResult = await signupRateLimit.check({
       ip: requestMetadata.ipAddress ?? 'unknown',
@@ -231,7 +231,38 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       });
     }
 
-    const user = await createUser({ name, email, password, signature }).catch((err) => {
+    const normalizedInviteCode = inviteCode?.trim().toUpperCase() ?? '';
+
+    if (!normalizedInviteCode) {
+      throw new AppError(AuthenticationErrorCode.InvalidInviteCode, {
+        statusCode: 400,
+      });
+    }
+
+    const updatedInviteRows = await prisma.$executeRaw`
+      UPDATE "SignupInviteCode"
+      SET "usedCount" = "usedCount" + 1, "updatedAt" = NOW()
+      WHERE "code" = ${normalizedInviteCode}
+        AND "revokedAt" IS NULL
+        AND ("expiresAt" IS NULL OR "expiresAt" > NOW())
+        AND "usedCount" < "maxUses"
+    `;
+
+    if (updatedInviteRows === 0) {
+      throw new AppError(AuthenticationErrorCode.InvalidInviteCode, {
+        statusCode: 400,
+      });
+    }
+
+    const user = await createUser({ name, email, password, signature }).catch(async (err) => {
+      await prisma.$executeRaw`
+        UPDATE "SignupInviteCode"
+        SET "usedCount" = GREATEST("usedCount" - 1, 0), "updatedAt" = NOW()
+        WHERE "code" = ${normalizedInviteCode}
+      `.catch((rollbackErr) => {
+        console.error('Failed to rollback invite code usage:', rollbackErr);
+      });
+
       console.error(err);
       throw err;
     });

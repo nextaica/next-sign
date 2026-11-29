@@ -31,6 +31,12 @@ import { findUserTeamsRoute } from './find-user-teams';
 import { getAdminOrganisationRoute } from './get-admin-organisation';
 import { getAdminTeamRoute } from './get-admin-team';
 import { getEmailDomainRoute } from './get-email-domain';
+import {
+  createInviteCodeRoute,
+  deleteInviteCodeRoute,
+  findInviteCodesRoute,
+  revokeInviteCodeRoute,
+} from './invite-codes';
 import { getUserRoute } from './get-user';
 import { promoteMemberToOwnerRoute } from './promote-member-to-owner';
 import { reregisterEmailDomainRoute } from './reregister-email-domain';
@@ -120,6 +126,12 @@ export const adminRouter = router({
   },
   teamMember: {
     delete: deleteAdminTeamMemberRoute,
+  },
+  inviteCode: {
+    find: findInviteCodesRoute,
+    create: createInviteCodeRoute,
+    revoke: revokeInviteCodeRoute,
+    delete: deleteInviteCodeRoute,
   },
   search: adminSearchRoute,
   updateSiteSetting: updateSiteSettingRoute,

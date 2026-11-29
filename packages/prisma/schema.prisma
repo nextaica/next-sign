@@ -1351,3 +1351,19 @@ model RateLimit {
   @@id([key, action, bucket])
   @@index([createdAt])
 }
+
+model SignupInviteCode {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  note      String?
+  maxUses   Int       @default(1)
+  usedCount Int       @default(0)
+  expiresAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  createdByUserId Int?
+
+  @@index([code])
+}

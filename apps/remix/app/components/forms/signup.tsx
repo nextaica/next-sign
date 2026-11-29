@@ -37,6 +37,7 @@ import { UserProfileTimur } from '~/components/general/user-profile-timur';
 
 export const ZSignUpFormSchema = z
   .object({
+    inviteCode: z.string().trim().min(1, { message: msg`An invitation code is required to sign up`.id }),
     name: ZNameSchema,
     email: zEmail().min(1),
     password: ZPasswordSchema,
@@ -56,6 +57,7 @@ export const ZSignUpFormSchema = z
 export const SIGNUP_ERROR_MESSAGES: Record<string, MessageDescriptor> = {
   SIGNUP_DISABLED: msg`Signup is currently disabled or not available for your email domain.`,
   SIGNUP_DISPOSABLE_EMAIL: msg`Disposable email addresses are not allowed. Please sign up with a permanent email address.`,
+  INVALID_INVITE_CODE: msg`Invalid, expired, or already used invitation code. Please contact your administrator.`,
   [AppErrorCode.ALREADY_EXISTS]: msg`We were unable to create your account. If you already have an account, try signing in instead.`,
   [AppErrorCode.INVALID_REQUEST]: msg`We were unable to create your account. Please review the information you provided and try again.`,
 };
@@ -65,6 +67,7 @@ export type TSignUpFormSchema = z.infer<typeof ZSignUpFormSchema>;
 export type SignUpFormProps = {
   className?: string;
   initialEmail?: string;
+  initialInviteCode?: string;
   isEmailPasswordSignupEnabled?: boolean;
   isGoogleSignupEnabled?: boolean;
   isMicrosoftSignupEnabled?: boolean;
@@ -75,6 +78,7 @@ export type SignUpFormProps = {
 export const SignUpForm = ({
   className,
   initialEmail,
+  initialInviteCode,
   isEmailPasswordSignupEnabled = true,
   isGoogleSignupEnabled,
   isMicrosoftSignupEnabled,
@@ -89,6 +93,7 @@ export const SignUpForm = ({
   const [searchParams] = useSearchParams();
 
   const utmSrc = searchParams.get('utm_source') ?? null;
+  const resolvedInviteCode = initialInviteCode ?? searchParams.get('code')?.trim() ?? '';
 
   const turnstileSiteKey = env('NEXT_PUBLIC_TURNSTILE_SITE_KEY');
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -97,6 +102,7 @@ export const SignUpForm = ({
 
   const form = useForm<TSignUpFormSchema>({
     values: {
+      inviteCode: resolvedInviteCode,
       name: '',
       email: initialEmail ?? '',
       password: '',
@@ -116,7 +122,7 @@ export const SignUpForm = ({
 
   const availableLegalLinks = legalLinks.filter((link): link is { href: string; label: ReactNode } => !!link.href);
 
-  const onFormSubmit = async ({ name, email, password, signature }: TSignUpFormSchema) => {
+  const onFormSubmit = async ({ inviteCode, name, email, password, signature }: TSignUpFormSchema) => {
     try {
       let token: string | undefined;
 
@@ -135,6 +141,7 @@ export const SignUpForm = ({
       }
 
       await authClient.emailPassword.signUp({
+        inviteCode,
         name,
         email,
         password,
@@ -267,6 +274,27 @@ export const SignUpForm = ({
             <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting}>
               {isEmailPasswordSignupEnabled && (
                 <>
+                  <FormField
+                    control={form.control}
+                    name="inviteCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          <Trans>Invitation Code</Trans>
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="text"
+                            placeholder={_(msg`Enter your invitation code`)}
+                            autoComplete="off"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
                   <FormField
                     control={form.control}
                     name="name"

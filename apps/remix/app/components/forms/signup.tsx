@@ -242,7 +242,7 @@ export const SignUpForm = ({
 
         <div className="relative flex h-full w-full flex-col items-center justify-evenly">
           <div className="rounded-2xl border bg-background px-4 py-1 font-medium text-sm">
-            <Trans>User profiles are here!</Trans>
+            <Trans>Welcome to NEXT Sign</Trans>
           </div>
 
           <div className="w-full max-w-md">

@@ -16260,3 +16260,15 @@ msgstr ""
 #: packages/ui/primitives/signature-pad/signature-pad-upload.tsx
 msgid "Zoom out"
 msgstr ""
+
+#: apps/remix/app/components/forms/signup.tsx
+msgid "Welcome to NEXT Sign"
+msgstr "欢迎使用 NEXT Sign"
+
+#: apps/remix/app/components/general/user-profile-timur.tsx
+msgid "Free electronic signature service for NEXT INC partners."
+msgstr "为 NEXT INC 的合作伙伴提供免费的电子签名服务。"
+
+#: apps/remix/app/components/general/user-profile-timur.tsx
+msgid "Special thanks to <0>Documenso</0> for their open-source support."
+msgstr "感谢 <0>Documenso</0> 的开源产品支持。"

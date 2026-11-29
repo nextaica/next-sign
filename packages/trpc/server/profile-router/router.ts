@@ -1,3 +1,4 @@
+import { CURRENT_TERMS_VERSION } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { SetAvatarImageOptions } from '@documenso/lib/server-only/profile/set-avatar-image';
 import { setAvatarImage } from '@documenso/lib/server-only/profile/set-avatar-image';
@@ -5,6 +6,8 @@ import { deleteUser } from '@documenso/lib/server-only/user/delete-user';
 import { findUserSecurityAuditLogs } from '@documenso/lib/server-only/user/find-user-security-audit-logs';
 import { submitSupportTicket } from '@documenso/lib/server-only/user/submit-support-ticket';
 import { updateProfile } from '@documenso/lib/server-only/user/update-profile';
+import { getUserQuotaUsage } from '@documenso/lib/server-only/user/user-quotas';
+import { prisma } from '@documenso/prisma';
 
 import { authenticatedProcedure, router } from '../trpc';
 import {
@@ -108,4 +111,29 @@ export const profileRouter = router({
         teamId: parsedTeamId,
       });
     }),
+
+  getQuotaUsage: authenticatedProcedure.query(async ({ ctx }) => {
+    return await getUserQuotaUsage({
+      userId: ctx.user.id,
+    });
+  }),
+
+  acceptTerms: authenticatedProcedure.mutation(async ({ ctx }) => {
+    const acceptedTermsAt = new Date();
+
+    await prisma.user.update({
+      where: {
+        id: ctx.user.id,
+      },
+      data: {
+        acceptedTermsAt,
+        acceptedTermsVersion: CURRENT_TERMS_VERSION,
+      },
+    });
+
+    return {
+      acceptedTermsAt,
+      acceptedTermsVersion: CURRENT_TERMS_VERSION,
+    };
+  }),
 });

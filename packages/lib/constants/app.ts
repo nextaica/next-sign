@@ -45,13 +45,40 @@ export const formatPath = (path: string): string => {
 export const NEXT_PUBLIC_SIGNING_CONTACT_INFO = () =>
   env('NEXT_PUBLIC_SIGNING_CONTACT_INFO') ?? NEXT_PUBLIC_WEBAPP_URL();
 
-export const NEXT_PUBLIC_TERMS_OF_SERVICE_URL = () =>
-  env('NEXT_PUBLIC_TERMS_OF_SERVICE_URL') ?? (IS_DOCUMENSO_CLOUD() ? 'https://documen.so/terms' : undefined);
+export const NEXT_PUBLIC_TERMS_OF_SERVICE_URL = () => env('NEXT_PUBLIC_TERMS_OF_SERVICE_URL') ?? formatPath('/terms');
 
-export const NEXT_PUBLIC_PRIVACY_POLICY_URL = () =>
-  env('NEXT_PUBLIC_PRIVACY_POLICY_URL') ?? (IS_DOCUMENSO_CLOUD() ? 'https://documen.so/privacy' : undefined);
+export const NEXT_PUBLIC_PRIVACY_POLICY_URL = () => env('NEXT_PUBLIC_PRIVACY_POLICY_URL') ?? formatPath('/privacy');
 
 export const NEXT_PUBLIC_IMPRINT_URL = () => env('NEXT_PUBLIC_IMPRINT_URL');
+
+export const CURRENT_TERMS_VERSION = '2026-11';
+
+export const NEXT_SIGN_DEFAULT_TEMPLATE_QUOTA = () => {
+  const raw = Number(env('NEXT_SIGN_DEFAULT_TEMPLATE_QUOTA'));
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 10;
+};
+
+export const NEXT_SIGN_DEFAULT_MONTHLY_DOCUMENT_QUOTA = () => {
+  const raw = Number(env('NEXT_SIGN_DEFAULT_MONTHLY_DOCUMENT_QUOTA'));
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 100;
+};
+
+export const NEXT_INC_BRANDING_URL = () => env('NEXT_PUBLIC_BRANDING_URL') ?? 'https://nextaisite.ca';
+
+export const NEXT_INC_BRANDING_SLOGAN = () => env('NEXT_PUBLIC_BRANDING_SLOGAN') ?? 'Build the future with NEXT INC.';
+
+export const getNextIncBrandingUrl = (medium: string): string => {
+  const baseUrl = NEXT_INC_BRANDING_URL();
+
+  try {
+    const url = new URL(baseUrl);
+    url.searchParams.set('utm_source', 'nextsign');
+    url.searchParams.set('utm_medium', medium);
+    return url.toString();
+  } catch {
+    return baseUrl;
+  }
+};
 
 export const NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER = () =>
   env('NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER') === 'true';
@@ -72,7 +99,7 @@ export const IS_DOCUMENSO_CLOUD = () => env('NEXT_PUBLIC_IS_DOCUMENSO_CLOUD') ==
 export const API_V2_BETA_URL = '/api/v2-beta';
 export const API_V2_URL = '/api/v2';
 
-export const SUPPORT_EMAIL = env('NEXT_PUBLIC_SUPPORT_EMAIL') ?? 'support@documenso.com';
+export const SUPPORT_EMAIL = env('NEXT_PUBLIC_SUPPORT_EMAIL') ?? 'info@nextaisite.com';
 
 export const USE_INTERNAL_URL_BROWSERLESS = () => env('NEXT_PUBLIC_USE_INTERNAL_URL_BROWSERLESS') === 'true';
 

@@ -48,6 +48,7 @@ import { assertCompatibleRecipientRole } from '../signature-level/assert-compati
 import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
 import { getTeamSettings } from '../team/get-team-settings';
 import { assertUserNotDisabledById } from '../user/assert-user-not-disabled';
+import { assertUserMonthlyDocumentQuota, assertUserTemplateQuota } from '../user/user-quotas';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
 type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
@@ -185,8 +186,7 @@ export const createEnvelope = async ({
     });
   }
 
-  // Enforce the organisation document-creation limit before doing any work.
-  // Only documents count towards the limit (templates are exempt).
+  // Enforce organisation and per-user quotas before doing any work.
   if (type === EnvelopeType.DOCUMENT) {
     await assertOrganisationRatesAndLimits({
       organisationId: team.organisationId,
@@ -194,6 +194,13 @@ export const createEnvelope = async ({
       type: 'document',
       count: 1,
     });
+
+    await assertUserMonthlyDocumentQuota({
+      userId,
+      count: 1,
+    });
+  } else if (type === EnvelopeType.TEMPLATE) {
+    await assertUserTemplateQuota({ userId });
   }
 
   // Verify that the folder exists and is associated with the team.

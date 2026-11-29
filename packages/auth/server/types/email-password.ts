@@ -38,6 +38,9 @@ export const ZSignUpSchema = z.object({
   password: ZPasswordSchema,
   signature: z.string().nullish(),
   inviteCode: z.string().trim().optional(),
+  acceptedTerms: z.boolean().refine((value) => value === true, {
+    message: 'You must agree to the Terms of Service and Privacy Policy',
+  }),
   captchaToken: z.string().trim().optional(),
 });
 

@@ -1,3 +1,4 @@
+import { CURRENT_TERMS_VERSION } from '@documenso/lib/constants/app';
 import {
   isDisposableEmail,
   isEmailDomainAllowedForSignup,
@@ -198,7 +199,14 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       });
     }
 
-    const { name, email, password, signature, inviteCode, captchaToken } = c.req.valid('json');
+    const { name, email, password, signature, inviteCode, acceptedTerms, captchaToken } = c.req.valid('json');
+
+    if (!acceptedTerms) {
+      throw new AppError(AuthenticationErrorCode.InvalidRequest, {
+        message: 'You must agree to the Terms of Service and Privacy Policy',
+        statusCode: 400,
+      });
+    }
 
     const signupLimitResult = await signupRateLimit.check({
       ip: requestMetadata.ipAddress ?? 'unknown',
@@ -254,7 +262,14 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       });
     }
 
-    const user = await createUser({ name, email, password, signature }).catch(async (err) => {
+    const user = await createUser({
+      name,
+      email,
+      password,
+      signature,
+      acceptedTermsAt: new Date(),
+      acceptedTermsVersion: CURRENT_TERMS_VERSION,
+    }).catch(async (err) => {
       await prisma.$executeRaw`
         UPDATE "SignupInviteCode"
         SET "usedCount" = GREATEST("usedCount" - 1, 0), "updatedAt" = NOW()

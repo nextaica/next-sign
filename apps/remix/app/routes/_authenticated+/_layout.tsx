@@ -1,6 +1,7 @@
 import { useChildRouteFlags } from '@documenso/lib/client-only/hooks/use-child-route-flags';
 import { OrganisationProvider } from '@documenso/lib/client-only/providers/organisation';
 import { useSession } from '@documenso/lib/client-only/providers/session';
+import { getNextIncBrandingUrl } from '@documenso/lib/constants/app';
 import { getSiteSettings } from '@documenso/lib/server-only/site-settings/get-site-settings';
 import { SITE_SETTINGS_BANNER_ID } from '@documenso/lib/server-only/site-settings/schemas/banner';
 import { cn } from '@documenso/ui/lib/utils';
@@ -14,6 +15,9 @@ import { Header } from '~/components/general/app-header';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { OrganisationBillingBanner } from '~/components/general/organisations/organisation-billing-banner';
 import { OrganisationQuotaBanner } from '~/components/general/organisations/organisation-quota-banner';
+import { PublicLegalLinks } from '~/components/general/public-legal-links';
+import { TermsAcceptanceModal } from '~/components/general/terms-acceptance-modal';
+import { UserQuotaBanner } from '~/components/general/user-quota-banner';
 import { VerifyEmailBanner } from '~/components/general/verify-email-banner';
 import { authenticatedMiddleware } from '~/middleware/authenticated';
 import { TeamProvider } from '~/providers/team';
@@ -108,10 +112,18 @@ export default function Layout({ loaderData, params, matches }: Route.ComponentP
   return (
     <OrganisationProvider organisation={currentOrganisation}>
       <TeamProvider team={currentTeam || null}>
-        <div className={cn({ 'md:flex md:h-dvh md:flex-col md:overflow-hidden': layoutMode === 'settings' })}>
+        <div
+          className={cn('flex min-h-dvh flex-col', {
+            'md:h-dvh md:overflow-hidden': layoutMode === 'settings',
+          })}
+        >
+          <TermsAcceptanceModal />
+
           <OrganisationBillingBanner />
 
           <OrganisationQuotaBanner />
+
+          {!hideHeader && <UserQuotaBanner />}
 
           {!user.emailVerified && <VerifyEmailBanner email={user.email} />}
 
@@ -120,13 +132,31 @@ export default function Layout({ loaderData, params, matches }: Route.ComponentP
           {!hideHeader && <Header fullWidth={layoutMode === 'settings'} />}
 
           <main
-            className={cn({
+            className={cn('flex-1', {
               'mt-8 pb-8 md:mt-12 md:pb-12': !hideHeader && layoutMode !== 'settings',
               'md:flex md:min-h-0 md:flex-1 md:flex-col': layoutMode === 'settings',
             })}
           >
             <Outlet />
           </main>
+
+          {!hideHeader && layoutMode !== 'settings' && (
+            <footer className="border-border/60 border-t py-5">
+              <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-4 px-4 text-muted-foreground text-xs md:px-8">
+                <a
+                  href={getNextIncBrandingUrl('app_footer')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-foreground"
+                >
+                  Build the future with{' '}
+                  <span className="font-semibold text-blue-600 dark:text-blue-400">NEXT INC.</span> &rarr;
+                </a>
+
+                <PublicLegalLinks />
+              </div>
+            </footer>
+          )}
         </div>
       </TeamProvider>
     </OrganisationProvider>

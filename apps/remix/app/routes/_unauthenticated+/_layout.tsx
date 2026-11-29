@@ -1,4 +1,5 @@
 import backgroundPattern from '@documenso/assets/images/background-pattern.png';
+import { getNextIncBrandingUrl } from '@documenso/lib/constants/app';
 import { Outlet } from 'react-router';
 
 import { PublicLegalLinks } from '~/components/general/public-legal-links';
@@ -19,12 +20,20 @@ export default function Layout() {
           />
         </div>
 
-        <div className="relative w-full flex items-center justify-center">
+        <div className="relative flex w-full items-center justify-center">
           <Outlet />
         </div>
       </div>
 
-      <footer className="z-10 mt-8 w-full">
+      <footer className="z-10 mt-8 flex w-full flex-col items-center gap-y-2">
+        <a
+          href={getNextIncBrandingUrl('auth_footer')}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-muted-foreground text-xs transition-colors hover:text-foreground"
+        >
+          Build the future with <span className="font-semibold text-blue-600 dark:text-blue-400">NEXT INC.</span> &rarr;
+        </a>
         <PublicLegalLinks />
       </footer>
     </main>

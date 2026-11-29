@@ -13,6 +13,7 @@ import { zEmail } from '@documenso/lib/utils/zod';
 import { ZPasswordSchema } from '@documenso/trpc/server/auth-router/schema';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
+import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { PasswordInput } from '@documenso/ui/primitives/password-input';
@@ -42,6 +43,9 @@ export const ZSignUpFormSchema = z
     email: zEmail().min(1),
     password: ZPasswordSchema,
     signature: z.string().min(1, { message: msg`We need your signature to sign documents`.id }),
+    acceptedTerms: z.boolean().refine((value) => value === true, {
+      message: msg`You must agree to the Terms of Service and Privacy Policy`.id,
+    }),
   })
   .refine(
     (data) => {
@@ -107,6 +111,7 @@ export const SignUpForm = ({
       email: initialEmail ?? '',
       password: '',
       signature: '',
+      acceptedTerms: false,
     },
     mode: 'onChange',
     resolver: zodResolver(ZSignUpFormSchema),
@@ -122,7 +127,7 @@ export const SignUpForm = ({
 
   const availableLegalLinks = legalLinks.filter((link): link is { href: string; label: ReactNode } => !!link.href);
 
-  const onFormSubmit = async ({ inviteCode, name, email, password, signature }: TSignUpFormSchema) => {
+  const onFormSubmit = async ({ inviteCode, name, email, password, signature, acceptedTerms }: TSignUpFormSchema) => {
     try {
       let token: string | undefined;
 
@@ -146,6 +151,7 @@ export const SignUpForm = ({
         email,
         password,
         signature,
+        acceptedTerms,
         captchaToken: token ?? undefined,
       });
 
@@ -360,6 +366,55 @@ export const SignUpForm = ({
                             onChange={(v) => onChange(v ?? '')}
                           />
                         </FormControl>
+
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="acceptedTerms"
+                    render={({ field }) => (
+                      <FormItem className="rounded-lg border border-border/70 bg-muted/30 p-3">
+                        <div className="flex items-start gap-x-3">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={(checked) => field.onChange(checked === true)}
+                              className="mt-0.5"
+                            />
+                          </FormControl>
+
+                          <div className="space-y-1 text-xs leading-relaxed">
+                            <FormLabel className="font-normal text-foreground">
+                              I have read and agree to the{' '}
+                              <Link
+                                to={NEXT_PUBLIC_TERMS_OF_SERVICE_URL()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-documenso-700 underline hover:opacity-70"
+                              >
+                                Terms of Service
+                              </Link>{' '}
+                              and{' '}
+                              <Link
+                                to={NEXT_PUBLIC_PRIVACY_POLICY_URL()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-documenso-700 underline hover:opacity-70"
+                              >
+                                Privacy Policy
+                              </Link>
+                              .
+                            </FormLabel>
+
+                            <p className="text-muted-foreground">
+                              NEXT Sign is a free service provided as-is without a 100% security guarantee or
+                              compensation for any loss.
+                            </p>
+                          </div>
+                        </div>
 
                         <FormMessage />
                       </FormItem>

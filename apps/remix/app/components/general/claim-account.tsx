@@ -88,6 +88,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
         name,
         email,
         password,
+        acceptedTerms: false,
         captchaToken: token ?? undefined,
       });
 

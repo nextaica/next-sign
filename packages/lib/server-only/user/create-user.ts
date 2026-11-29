@@ -2,6 +2,7 @@ import { prisma } from '@documenso/prisma';
 import { hash } from '@node-rs/bcrypt';
 import type { User } from '@prisma/client';
 
+import { NEXT_SIGN_DEFAULT_MONTHLY_DOCUMENT_QUOTA, NEXT_SIGN_DEFAULT_TEMPLATE_QUOTA } from '../../constants/app';
 import { SALT_ROUNDS } from '../../constants/auth';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { createPersonalOrganisation } from '../organisation/create-organisation';
@@ -11,9 +12,18 @@ export interface CreateUserOptions {
   email: string;
   password: string;
   signature?: string | null;
+  acceptedTermsAt?: Date | null;
+  acceptedTermsVersion?: string | null;
 }
 
-export const createUser = async ({ name, email, password, signature }: CreateUserOptions) => {
+export const createUser = async ({
+  name,
+  email,
+  password,
+  signature,
+  acceptedTermsAt,
+  acceptedTermsVersion,
+}: CreateUserOptions) => {
   const hashedPassword = await hash(password, SALT_ROUNDS);
 
   const userExists = await prisma.user.findFirst({
@@ -32,6 +42,10 @@ export const createUser = async ({ name, email, password, signature }: CreateUse
       email: email.toLowerCase(),
       password: hashedPassword, // Todo: (RR7) Drop password.
       signature,
+      templateQuota: NEXT_SIGN_DEFAULT_TEMPLATE_QUOTA(),
+      monthlyDocumentQuota: NEXT_SIGN_DEFAULT_MONTHLY_DOCUMENT_QUOTA(),
+      acceptedTermsAt: acceptedTermsAt ?? null,
+      acceptedTermsVersion: acceptedTermsVersion ?? null,
     },
   });
 

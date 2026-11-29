@@ -64,6 +64,7 @@ import { assertCompatibleRecipientGrouping } from '../signature-level/assert-com
 import { assertCompatibleRecipientRole } from '../signature-level/assert-compatible-recipient-role';
 import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
 import { getTeamSettings } from '../team/get-team-settings';
+import { assertUserMonthlyDocumentQuota } from '../user/user-quotas';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 import { getOrganisationTemplateWhereInput } from './get-organisation-template-by-id';
 
@@ -529,10 +530,15 @@ export const createDocumentFromTemplate = async ({
     }),
   );
 
-  // Enforce the organisation document-creation limit before creating the document.
+  // Enforce organisation and per-user document-creation limits before creating the document.
   await assertOrganisationRatesAndLimits({
     organisationId: callerTeam.organisationId,
     type: 'document',
+    count: 1,
+  });
+
+  await assertUserMonthlyDocumentQuota({
+    userId,
     count: 1,
   });
 

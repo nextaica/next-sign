@@ -1,6 +1,7 @@
 import signingCelebration from '@documenso/assets/images/signing-celebration.png';
 import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
 import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
+import { formatPath, getNextIncBrandingUrl } from '@documenso/lib/constants/app';
 import { isSignupEnabledForProvider } from '@documenso/lib/constants/auth';
 import { loadRecipientBrandingByTeamId } from '@documenso/lib/server-only/branding/load-recipient-branding';
 import { getDocumentAndSenderByToken } from '@documenso/lib/server-only/document/get-document-by-token';
@@ -24,7 +25,6 @@ import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
-import { ClaimAccount } from '~/components/general/claim-account';
 import { DocumentSigningAuthPageView } from '~/components/general/document-signing/document-signing-auth-page';
 import { RecipientBranding } from '~/components/general/recipient-branding';
 import { useCspNonce } from '~/utils/nonce';
@@ -281,19 +281,23 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
           </div>
 
           <div className="flex flex-col items-center">
-            {canSignUp && (
-              <div className="flex max-w-xl flex-col items-center justify-center p-4 md:p-12">
-                <h2 className="mt-8 text-center font-semibold text-xl md:mt-0">
-                  <Trans>Need to sign documents?</Trans>
-                </h2>
-
-                <p className="mt-4 max-w-[55ch] text-center text-muted-foreground/60 leading-normal">
-                  <Trans>Create your account and start using state-of-the-art document signing.</Trans>
-                </p>
-
-                <ClaimAccount defaultName={recipientName} defaultEmail={recipient.email} />
+            <div className="mt-8 w-full max-w-md rounded-xl border border-border/80 bg-background/80 p-6 text-center shadow-sm backdrop-blur-sm">
+              <img
+                src={formatPath('/static/next-inc-logo.png')}
+                alt="NEXT INC."
+                className="mx-auto h-7 w-auto object-contain"
+              />
+              <h2 className="mt-3 font-semibold text-foreground text-lg">
+                Build the future with <span className="text-blue-600 dark:text-blue-400">NEXT INC.</span>
+              </h2>
+              <div className="mt-4">
+                <Button asChild variant="outline" size="sm">
+                  <a href={getNextIncBrandingUrl('sign_complete')} target="_blank" rel="noopener noreferrer">
+                    Explore NEXT INC. &rarr;
+                  </a>
+                </Button>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

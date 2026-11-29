@@ -17,6 +17,7 @@ import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
 import { incrementDocumentId, incrementTemplateId } from '../envelope/increment-id';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
+import { assertUserMonthlyDocumentQuota, assertUserTemplateQuota } from '../user/user-quotas';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
 export interface DuplicateEnvelopeOptions {
@@ -107,13 +108,20 @@ export const duplicateEnvelope = async ({
 
   const targetType = duplicateAsTemplate ? EnvelopeType.TEMPLATE : envelope.type;
 
-  // Enforce the organisation document-creation limit before creating the duplicate.
+  // Enforce organisation and per-user quotas before creating the duplicate.
   if (targetType === EnvelopeType.DOCUMENT) {
     await assertOrganisationRatesAndLimits({
       organisationId: team.organisationId,
       type: 'document',
       count: 1,
     });
+
+    await assertUserMonthlyDocumentQuota({
+      userId,
+      count: 1,
+    });
+  } else if (targetType === EnvelopeType.TEMPLATE) {
+    await assertUserTemplateQuota({ userId });
   }
 
   const [{ legacyNumberId, secondaryId }, createdDocumentMeta] = await Promise.all([

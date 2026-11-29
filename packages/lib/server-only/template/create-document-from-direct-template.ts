@@ -65,6 +65,7 @@ import { assignOmittedRecipientSigningOrders } from '../recipient/assign-omitted
 import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
 import { getTeamSettings } from '../team/get-team-settings';
 import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
+import { assertUserMonthlyDocumentQuota } from '../user/user-quotas';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
 export type CreateDocumentFromDirectTemplateOptions = {
@@ -426,6 +427,11 @@ export const createDocumentFromDirectTemplate = async ({
     },
     { concurrency: RENDER_CONTENTS_CONCURRENCY },
   );
+
+  await assertUserMonthlyDocumentQuota({
+    userId: directTemplateEnvelope.userId,
+    count: 1,
+  });
 
   const documentMeta = await prisma.documentMeta.create({
     data: derivedDocumentMeta,

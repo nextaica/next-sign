@@ -1,3 +1,4 @@
+import { getNextIncBrandingUrl } from '@documenso/lib/constants/app';
 import { Trans } from '@lingui/react/macro';
 import { Fragment } from 'react';
 
@@ -56,11 +57,16 @@ export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterP
         </Text>
       )}
 
-      {!branding.brandingEnabled && (
-        <Text className="my-8 text-muted-foreground text-sm">
-          NEXT Sign by NEXT INC.
-        </Text>
-      )}
+      <Text className="my-6 text-muted-foreground text-sm">
+        <Link
+          href={getNextIncBrandingUrl('email_footer')}
+          target="_blank"
+          style={{ color: '#64748b', textDecoration: 'none' }}
+        >
+          Build the future with{' '}
+          <span style={{ color: '#2563eb', fontWeight: 600, textDecoration: 'underline' }}>NEXT INC.</span>
+        </Link>
+      </Text>
     </Section>
   );
 };

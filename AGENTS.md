@@ -1,4 +1,11 @@
-# Agent Guidelines for Documenso
+# Agent Guidelines for NEXT Sign (based on Documenso)
+
+## NEXT Sign Deployment & Testing Constraints
+
+- **Always use this customized repository (`/Users/yuhailiu/Projects/next-sign`)** for all local development, testing, and production deployments (including Railway).
+- **Never** use upstream prebuilt `documenso/documenso` Docker images or upstream Railway templates to test or deploy NEXT Sign. All test runs and deployments must build/run directly from this repository so our custom branding, logo, migrations (e.g., signup invite codes), and features are always included.
+- **Never deploy or push to production without explicit user instruction**: After making code changes, do **not** run `git push` to auto-deploying branches (such as `main`), do **not** trigger Railway deployments, and do **not** modify production Railway environment variables unless the user explicitly instructs you to deploy/push. Always finish and report local changes first and wait for the user's explicit command before deploying.
+- Local signing certificates and app secrets reference: `/Users/yuhailiu/Projects/DocumentSign/certs/` (`app.env`, `signing.env`, `signing.p12`).
 
 ## Build/Test/Lint Commands
 
